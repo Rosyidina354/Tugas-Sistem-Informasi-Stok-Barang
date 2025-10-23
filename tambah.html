@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Barang</title>
+    <script>
+        function kirimBarang() {
+            var kode = document.getElementById("kode").value.trim();
+            var nama = document.getElementById("nama").value.trim();
+            var stok = document.getElementById("stok").value;
+            var harga = document.getElementById("harga").value;
+
+            if (kode === "" || nama === "" || stok === "" || harga === "") {
+                alert("⚠️ Semua kolom harus diisi!");
+            } else {
+                var barangBaru = { kode: kode, nama: nama, stok: stok, harga: harga };
+                var data = localStorage.getItem("stokBarang");
+
+                if (data) {
+                    var arr = JSON.parse(data);
+                    arr.push(barangBaru);
+                    localStorage.setItem("stokBarang", JSON.stringify(arr));
+                } else {
+                    localStorage.setItem("stokBarang", JSON.stringify([barangBaru]));
+                }
+
+                alert("✅ Barang berhasil ditambahkan!");
+                document.getElementById("formTambah").reset();
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #e0ffe0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        form {
+            border: 3px solid #1a7b1a;
+            padding: 25px 50px;
+            width: 50%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+            text-align: left;
+            transition: transform 0.3s ease;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 250px;
+            padding: 8px;
+            border: 2px solid #444;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.25s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            border-color: darkgreen;
+            background-color: #f0fff0;
+            box-shadow: 0 0 8px rgba(0, 128, 0, 0.3);
+            outline: none;
+        }
+
+        input[type="submit"],
+        input[type="reset"] {
+            cursor: pointer;
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="submit"] {
+            background-color: #1565c0;
+        }
+
+        input[type="reset"] {
+            background-color: #d32f2f;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #1e88e5;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(30, 136, 229, 0.4);
+        }
+
+        input[type="reset"]:hover {
+            background-color: #ef5350;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(239, 83, 80, 0.4);
+        }
+
+        marquee {
+            margin-top: 20px;
+            border-radius: 8px;
+            background-color: #fff;
+            padding: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        font {
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: darkblue;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <center>
+        <h1>📦 Form Tambah Barang</h1>
+
+        <form id="formTambah" onsubmit="kirimBarang(); return false;">
+            <font size="4" color="darkslategray">
+                <table align="center" cellpadding="8" cellspacing="5">
+                    <tr>
+                        <td><b>
+                                <font color="darkred">Kode Barang</font>
+                            </b></td>
+                        <td>:</td>
+                        <td><input type="text" id="kode" placeholder="Masukkan kode barang"></td>
+                    </tr>
+                    <tr>
+                        <td><b>
+                                <font color="darkred">Nama Barang</font>
+                            </b></td>
+                        <td>:</td>
+                        <td><input type="text" id="nama" placeholder="Masukkan nama barang"></td>
+                    </tr>
+                    <tr>
+                        <td><b>
+                                <font color="darkred">Stok</font>
+                            </b></td>
+                        <td>:</td>
+                        <td><input type="number" id="stok" placeholder="Masukkan stok"></td>
+                    </tr>
+                    <tr>
+                        <td><b>
+                                <font color="darkred">Harga</font>
+                            </b></td>
+                        <td>:</td>
+                        <td><input type="number" id="harga" placeholder="Masukkan harga"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" align="center"><br>
+                            <input type="submit" value="Simpan">
+                            &nbsp;&nbsp;
+                            <input type="reset" value="Batal">
+                        </td>
+                    </tr>
+                </table>
+            </font>
+        </form>
+
+        <marquee width="70%" behavior="alternate" scrollamount="5">
+            <font color="black" size="4"><b> Tambahkan Barang Baru dengan Mudah, Cepat, dan Tepat! </b></font>
+        </marquee>
+    </center>
+</body>
+
+</html>

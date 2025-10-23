@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Keluar</title>
+    <script>
+        function keluarSistem() {
+            var yakin = confirm("Apakah Anda yakin ingin keluar dari sistem?");
+            if (yakin) {
+                document.getElementById("pesan").innerHTML =
+                    "<font size='6' color='red'><b>Anda telah keluar dari sistem</b></font><br><font size='4' color='black'>Terima kasih telah menggunakan aplikasi stok barang ini</font>";
+            }
+        }
+    </script>
+</head>
+
+<body bgcolor="pink" onload="keluarSistem()">
+    <br><br><br><br><br>
+    <center id="pesan">
+        <font size="5" color="black"><b>Memproses keluar...</b></font>
+    </center>
+</body>
+
+</html>

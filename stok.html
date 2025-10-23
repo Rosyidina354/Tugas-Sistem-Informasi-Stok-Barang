@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lihat & Edit Stok Barang</title>
+    <style>
+        body {
+            background-color: lightyellow;
+            font-family: Arial, sans-serif;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        th,
+        td {
+            border: 2px solid brown;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: peru;
+            color: white;
+        }
+
+        input[type="text"] {
+            padding: 8px;
+            width: 250px;
+            border: 2px solid brown;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        /* Tombol utama umum */
+        .btn {
+            font-size: 14px;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .btn-hapus {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        .btn-edit {
+            background-color: #f4a261;
+            color: white;
+        }
+
+        .btn-simpan {
+            background-color: #2a9d8f;
+            color: white;
+        }
+
+        .btn-merah {
+            background-color: crimson;
+            color: white;
+        }
+
+        .btn-hijau {
+            background-color: darkgreen;
+            color: white;
+        }
+
+        marquee {
+            margin-top: 15px;
+        }
+    </style>
+
+    <script>
+        function muatData() {
+            var tabel = document.getElementById("tabelStok");
+            while (tabel.rows.length > 1) {
+                tabel.deleteRow(1);
+            }
+
+            var data = localStorage.getItem("stokBarang");
+            if (data) {
+                var arr = JSON.parse(data);
+                for (var i = 0; i < arr.length; i++) {
+                    tambahBaris(arr[i].kode, arr[i].nama, arr[i].stok, arr[i].harga, i);
+                }
+            }
+        }
+
+        function tambahBaris(kode, nama, stok, harga, index) {
+            var tabel = document.getElementById("tabelStok");
+            var tr = tabel.insertRow(-1);
+            tr.insertCell(0).innerHTML = kode;
+            tr.insertCell(1).innerHTML = nama;
+            tr.insertCell(2).innerHTML = stok;
+            tr.insertCell(3).innerHTML = harga;
+
+            var tdAksi = tr.insertCell(4);
+            tdAksi.innerHTML = `
+        <button class="btn btn-edit" onclick="editData(${index}, this)">Edit</button>
+        <button class="btn btn-hapus" onclick="hapusSatuData(${index})">Hapus</button>
+      `;
+        }
+
+        function editData(index, tombol) {
+            var data = JSON.parse(localStorage.getItem("stokBarang")) || [];
+            var tr = tombol.parentElement.parentElement;
+            var tds = tr.getElementsByTagName("td");
+
+            // Ubah kolom jadi input
+            tds[0].innerHTML = `<input type='text' value='${data[index].kode}' style='width:80px;'>`;
+            tds[1].innerHTML = `<input type='text' value='${data[index].nama}' style='width:150px;'>`;
+            tds[2].innerHTML = `<input type='number' value='${data[index].stok}' style='width:70px;'>`;
+            tds[3].innerHTML = `<input type='number' value='${data[index].harga}' style='width:100px;'>`;
+
+            // Ganti tombol Edit → Simpan
+            tds[4].innerHTML = `<button class="btn btn-simpan" onclick="simpanEdit(${index}, this)">Simpan</button>`;
+        }
+
+        function simpanEdit(index, tombol) {
+            var tr = tombol.parentElement.parentElement;
+            var inputs = tr.getElementsByTagName("input");
+            var data = JSON.parse(localStorage.getItem("stokBarang")) || [];
+
+            // Ambil nilai baru
+            var kodeBaru = inputs[0].value.trim();
+            var namaBaru = inputs[1].value.trim();
+            var stokBaru = parseInt(inputs[2].value);
+            var hargaBaru = parseInt(inputs[3].value);
+
+            // Update data array
+            data[index] = {
+                kode: kodeBaru,
+                nama: namaBaru,
+                stok: stokBaru,
+                harga: hargaBaru
+            };
+
+            // Simpan kembali ke localStorage
+            localStorage.setItem("stokBarang", JSON.stringify(data));
+
+            // Muat ulang tampilan tabel
+            muatData();
+        }
+
+        function hapusSatuData(index) {
+            var konfirmasi = confirm("Yakin ingin menghapus data ini?");
+            if (konfirmasi) {
+                var data = JSON.parse(localStorage.getItem("stokBarang")) || [];
+                data.splice(index, 1);
+                localStorage.setItem("stokBarang", JSON.stringify(data));
+                muatData();
+            }
+        }
+
+        function cariBarang() {
+            var input = document.getElementById("inputCari").value.toUpperCase();
+            var tabel = document.getElementById("tabelStok");
+            var tr = tabel.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var td = tr[i].getElementsByTagName("td")[1];
+                if (td) {
+                    var teks = td.textContent || td.innerText;
+                    tr[i].style.display = teks.toUpperCase().indexOf(input) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        function hapusSemuaData() {
+            var konfirmasi = confirm("Apakah Anda yakin ingin menghapus semua data stok?");
+            if (konfirmasi) {
+                localStorage.removeItem("stokBarang");
+                var tabel = document.getElementById("tabelStok");
+                while (tabel.rows.length > 1) {
+                    tabel.deleteRow(1);
+                }
+                alert("Semua data stok berhasil dihapus!");
+            }
+        }
+    </script>
+</head>
+
+<body onload="muatData()">
+    <center>
+        <font size="6" color="brown"><b>📦 Daftar & Edit Stok Barang</b></font><br><br>
+
+        <font size="4" color="black">
+            <b>
+                <font color="darkred">Cari Nama Barang:</font>
+            </b><br>
+            <input type="text" id="inputCari" onkeyup="cariBarang()" placeholder="Ketik nama barang...">
+        </font>
+
+        <table id="tabelStok">
+            <tr>
+                <th>Kode Barang</th>
+                <th>Nama Barang</th>
+                <th>Stok</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+            </tr>
+        </table>
+
+        <br>
+        <button class="btn btn-merah" onclick="hapusSemuaData()">Hapus Semua Data</button>
+        &nbsp;
+        <button class="btn btn-hijau" onclick="muatData()">Muat Ulang</button>
+        <br><br>
+
+        <marquee width="70%" behavior="alternate" bgcolor="white" scrollamount="5">
+            <font color="black" size="4"><b>Kelola stok barang dengan mudah dengan tambah, edit, hapus, dan cari data
+                    cepat!</b></font>
+        </marquee>
+        <br><br>
+
+        <font size="3" color="gray"><i>Ketik sebagian nama barang di kolom pencarian untuk menemukan data lebih
+                cepat.</i></font>
+    </center>
+</body>
+
+</html>

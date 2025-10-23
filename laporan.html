@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Stok Barang</title>
+    <script>
+        function muatLaporan() {
+            var data = localStorage.getItem("stokBarang");
+            var tabel = document.getElementById("tabelLaporan");
+            var totalStok = 0;
+            var totalNilai = 0;
+
+            if (data) {
+                var arr = JSON.parse(data);
+                for (var i = 0; i < arr.length; i++) {
+                    var tr = tabel.insertRow(-1);
+                    tr.insertCell(0).innerHTML = arr[i].kode;
+                    tr.insertCell(1).innerHTML = arr[i].nama;
+                    tr.insertCell(2).innerHTML = arr[i].stok;
+                    tr.insertCell(3).innerHTML = arr[i].harga;
+                    tr.insertCell(4).innerHTML = arr[i].stok * arr[i].harga;
+
+                    totalStok += parseInt(arr[i].stok);
+                    totalNilai += parseInt(arr[i].stok * arr[i].harga);
+                }
+            }
+
+            document.getElementById("totalStok").innerHTML = totalStok;
+            document.getElementById("totalNilai").innerHTML = "Rp " + totalNilai.toLocaleString();
+        }
+    </script>
+</head>
+
+<body bgcolor="lightblue" onload="muatLaporan()">
+    <center>
+        <font size="6" color="darkblue"><b>📊 Laporan Stok Barang</b></font><br><br>
+
+        <table border="2" cellpadding="8" cellspacing="0" bgcolor="white" id="tabelLaporan" width="85%"
+            style="border-color:darkblue; font-family:Arial; font-size:16px;">
+            <tr bgcolor="steelblue">
+                <th>
+                    <font color="white">Kode Barang</font>
+                </th>
+                <th>
+                    <font color="white">Nama Barang</font>
+                </th>
+                <th>
+                    <font color="white">Stok</font>
+                </th>
+                <th>
+                    <font color="white">Harga</font>
+                </th>
+                <th>
+                    <font color="white">Total (Stok × Harga)</font>
+                </th>
+            </tr>
+            <!-- Data akan dimuat oleh JavaScript -->
+        </table>
+
+        <br><br>
+
+        <table border="2" cellpadding="8" cellspacing="0" bgcolor="white" width="60%"
+            style="border-color:darkgreen; font-family:Arial; font-size:16px;">
+            <tr bgcolor="lightgreen">
+                <td align="left">
+                    <font size="4" color="darkgreen"><b> Total Jumlah Barang</b></font>
+                </td>
+                <td align="center">
+                    <font size="4" color="darkblue"><b id="totalStok">0</b></font>
+                </td>
+            </tr>
+            <tr bgcolor="lightgreen">
+                <td align="left">
+                    <font size="4" color="darkgreen"><b> Total Nilai Persediaan</b></font>
+                </td>
+                <td align="center">
+                    <font size="4" color="darkred"><b id="totalNilai">Rp 0</b></font>
+                </td>
+            </tr>
+        </table>
+
+        <br>
+        <marquee width="70%" behavior="alternate" bgcolor="white" scrollamount="5">
+            <font color="black" size="4"><b> Laporan Persediaan Terkini, Akurat, Mudah Dibaca, dan Informatif </b>
+            </font>
+        </marquee>
+
+        <br><br>
+        <font size="3" color="gray">
+            <i>Laporan ini diambil dari data stok barang yang tersimpan dalam sistem.<br>
+            </i>
+        </font>
+    </center>
+</body>
+
+
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Judul</title>
+    <script>
+        function tampilWaktu() {
+            var waktu = new Date();
+            var jam = waktu.getHours();
+            var menit = waktu.getMinutes();
+            var detik = waktu.getSeconds();
+            jam = (jam < 10) ? "0" + jam : jam;
+            menit = (menit < 10) ? "0" + menit : menit;
+            detik = (detik < 10) ? "0" + detik : detik;
+            var hari = waktu.getDate();
+            var bulan = waktu.getMonth() + 1;
+            var tahun = waktu.getFullYear();
+            document.getElementById("jam").innerHTML = jam + ":" + menit + ":" + detik;
+            document.getElementById("tanggal").innerHTML = hari + "/" + bulan + "/" + tahun;
+        }
+        setInterval(tampilWaktu, 1000);
+
+        // trik agar autoplay diizinkan di Chrome/Edge/Firefox
+        window.addEventListener("load", function () {
+            var musik = document.getElementById("musik");
+            musik.muted = true;
+            musik.play().then(() => {
+                // unmute setelah musik mulai
+                musik.muted = false;
+            }).catch((e) => {
+                console.log("Autoplay diblokir:", e);
+            });
+        });
+    </script>
+</head>
+
+<style>
+    audio {
+        outline: none;
+        width: 300px;
+        height: 32px;
+    }
+
+    font, b, i, marquee {
+        font-family: Arial, sans-serif;
+    }
+
+
+</style>
+
+<body bgcolor="696FC7" text="white" onload="tampilWaktu()">
+    <center>
+        <font size="7" color="#001F3F"><b>SISTEM INFORMASI STOK BARANG</b></font><br>
+        <font size="5" color="#001F3F"><b>PT. Adin Ganteng</b></font><br>
+        <font size="3" color="black"><i>Jl. Jibun RT/RW 007/007 No 71 Jatisari Jatiasih Kota Bekasi</i></font><br><br>
+
+        <font size="4" color="black">
+            <marquee behavior="scroll" direction="left">
+                Selamat datang di sistem informasi stok barang PT. Adin Ganteng! Kelola stok barang Anda dengan mudah dan efisien
+            </marquee>
+        </font>
+        <br>
+        <font size="4" color="black">
+            <b>Tanggal:</b> <span id="tanggal"></span> |
+            <b>Jam:</b> <span id="jam"></span>
+        </font>
+    </center>
+    <table width="100%">
+        <tr>
+            <!-- Kolom kiri: Musik -->
+            <td align="center" width="50%">
+                <font size="4" color="black" align="center"><b>Putar Musik Biar Relax</b></font><br>
+                <audio controls>
+                    <source src="musik.mp3" type="audio/mpeg">
+                </audio>
+            </td>
+</body>
+
+</html>
