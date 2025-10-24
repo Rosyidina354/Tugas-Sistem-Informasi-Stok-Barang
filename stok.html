@@ -12,7 +12,7 @@
 
         table {
             border-collapse: collapse;
-            width: 80%;
+            width: 85%;
             margin-top: 20px;
             font-size: 16px;
         }
@@ -29,15 +29,15 @@
             color: white;
         }
 
-        input[type="text"] {
+        input[type="text"],
+        input[type="number"] {
             padding: 8px;
-            width: 250px;
+            width: 200px;
             border: 2px solid brown;
             border-radius: 6px;
             text-align: center;
         }
 
-        /* Tombol utama umum */
         .btn {
             font-size: 14px;
             padding: 6px 12px;
@@ -84,110 +84,111 @@
     </style>
 
     <script>
+        function formatTanggalIndonesia() {
+            const sekarang = new Date();
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            const tgl = sekarang.toLocaleDateString('id-ID', options);
+            const jam = sekarang.getHours().toString().padStart(2, '0');
+            const menit = sekarang.getMinutes().toString().padStart(2, '0');
+            return `${tgl}, ${jam}:${menit} WIB`;
+        }
+
         function muatData() {
-            var tabel = document.getElementById("tabelStok");
+            const tabel = document.getElementById("tabelStok");
             while (tabel.rows.length > 1) {
                 tabel.deleteRow(1);
             }
 
-            var data = localStorage.getItem("stokBarang");
-            if (data) {
-                var arr = JSON.parse(data);
-                for (var i = 0; i < arr.length; i++) {
-                    tambahBaris(arr[i].kode, arr[i].nama, arr[i].stok, arr[i].harga, i);
-                }
-            }
+            const data = JSON.parse(localStorage.getItem("stokBarang") || "[]");
+            data.forEach((item, i) => tambahBaris(item.kode, item.nama, item.stok, item.harga, item.tanggal, i));
         }
 
-        function tambahBaris(kode, nama, stok, harga, index) {
-            var tabel = document.getElementById("tabelStok");
-            var tr = tabel.insertRow(-1);
+        function tambahBaris(kode, nama, stok, harga, tanggal, index) {
+            const tabel = document.getElementById("tabelStok");
+            const tr = tabel.insertRow(-1);
             tr.insertCell(0).innerHTML = kode;
             tr.insertCell(1).innerHTML = nama;
             tr.insertCell(2).innerHTML = stok;
-            tr.insertCell(3).innerHTML = harga;
+            tr.insertCell(3).innerHTML = harga.toLocaleString('id-ID');
+            tr.insertCell(4).innerHTML = tanggal;
+            tr.insertCell(5).innerHTML = `
+                <button class="btn btn-edit" onclick="editData(${index}, this)">Edit</button>
+                <button class="btn btn-hapus" onclick="hapusSatuData(${index})">Hapus</button>
+            `;
+        }
 
-            var tdAksi = tr.insertCell(4);
-            tdAksi.innerHTML = `
-        <button class="btn btn-edit" onclick="editData(${index}, this)">Edit</button>
-        <button class="btn btn-hapus" onclick="hapusSatuData(${index})">Hapus</button>
-      `;
+        function tambahData() {
+            const kode = prompt("Masukkan kode barang:");
+            const nama = prompt("Masukkan nama barang:");
+            const stok = prompt("Masukkan jumlah stok:");
+            const harga = prompt("Masukkan harga:");
+
+            if (!kode || !nama || !stok || !harga) {
+                alert("Semua field wajib diisi!");
+                return;
+            }
+
+            const tanggal = formatTanggalIndonesia();
+
+            const data = JSON.parse(localStorage.getItem("stokBarang") || "[]");
+            data.push({ kode, nama, stok: parseInt(stok), harga: parseInt(harga), tanggal });
+            localStorage.setItem("stokBarang", JSON.stringify(data));
+            muatData();
         }
 
         function editData(index, tombol) {
-            var data = JSON.parse(localStorage.getItem("stokBarang")) || [];
-            var tr = tombol.parentElement.parentElement;
-            var tds = tr.getElementsByTagName("td");
+            const data = JSON.parse(localStorage.getItem("stokBarang") || "[]");
+            const tr = tombol.parentElement.parentElement;
+            const tds = tr.getElementsByTagName("td");
 
-            // Ubah kolom jadi input
             tds[0].innerHTML = `<input type='text' value='${data[index].kode}' style='width:80px;'>`;
             tds[1].innerHTML = `<input type='text' value='${data[index].nama}' style='width:150px;'>`;
             tds[2].innerHTML = `<input type='number' value='${data[index].stok}' style='width:70px;'>`;
             tds[3].innerHTML = `<input type='number' value='${data[index].harga}' style='width:100px;'>`;
 
-            // Ganti tombol Edit → Simpan
-            tds[4].innerHTML = `<button class="btn btn-simpan" onclick="simpanEdit(${index}, this)">Simpan</button>`;
+            tds[5].innerHTML = `<button class="btn btn-simpan" onclick="simpanEdit(${index}, this)">Simpan</button>`;
         }
 
         function simpanEdit(index, tombol) {
-            var tr = tombol.parentElement.parentElement;
-            var inputs = tr.getElementsByTagName("input");
-            var data = JSON.parse(localStorage.getItem("stokBarang")) || [];
+            const tr = tombol.parentElement.parentElement;
+            const inputs = tr.getElementsByTagName("input");
+            const data = JSON.parse(localStorage.getItem("stokBarang") || "[]");
 
-            // Ambil nilai baru
-            var kodeBaru = inputs[0].value.trim();
-            var namaBaru = inputs[1].value.trim();
-            var stokBaru = parseInt(inputs[2].value);
-            var hargaBaru = parseInt(inputs[3].value);
+            data[index].kode = inputs[0].value.trim();
+            data[index].nama = inputs[1].value.trim();
+            data[index].stok = parseInt(inputs[2].value);
+            data[index].harga = parseInt(inputs[3].value);
 
-            // Update data array
-            data[index] = {
-                kode: kodeBaru,
-                nama: namaBaru,
-                stok: stokBaru,
-                harga: hargaBaru
-            };
-
-            // Simpan kembali ke localStorage
             localStorage.setItem("stokBarang", JSON.stringify(data));
-
-            // Muat ulang tampilan tabel
             muatData();
         }
 
         function hapusSatuData(index) {
-            var konfirmasi = confirm("Yakin ingin menghapus data ini?");
-            if (konfirmasi) {
-                var data = JSON.parse(localStorage.getItem("stokBarang")) || [];
+            if (confirm("Yakin ingin menghapus data ini?")) {
+                const data = JSON.parse(localStorage.getItem("stokBarang") || "[]");
                 data.splice(index, 1);
                 localStorage.setItem("stokBarang", JSON.stringify(data));
                 muatData();
             }
         }
 
-        function cariBarang() {
-            var input = document.getElementById("inputCari").value.toUpperCase();
-            var tabel = document.getElementById("tabelStok");
-            var tr = tabel.getElementsByTagName("tr");
-
-            for (var i = 1; i < tr.length; i++) {
-                var td = tr[i].getElementsByTagName("td")[1];
-                if (td) {
-                    var teks = td.textContent || td.innerText;
-                    tr[i].style.display = teks.toUpperCase().indexOf(input) > -1 ? "" : "none";
-                }
+        function hapusSemuaData() {
+            if (confirm("Apakah Anda yakin ingin menghapus semua data stok?")) {
+                localStorage.removeItem("stokBarang");
+                muatData();
+                alert("Semua data stok berhasil dihapus!");
             }
         }
 
-        function hapusSemuaData() {
-            var konfirmasi = confirm("Apakah Anda yakin ingin menghapus semua data stok?");
-            if (konfirmasi) {
-                localStorage.removeItem("stokBarang");
-                var tabel = document.getElementById("tabelStok");
-                while (tabel.rows.length > 1) {
-                    tabel.deleteRow(1);
+        function cariBarang() {
+            const input = document.getElementById("inputCari").value.toUpperCase();
+            const tr = document.getElementById("tabelStok").getElementsByTagName("tr");
+            for (let i = 1; i < tr.length; i++) {
+                const td = tr[i].getElementsByTagName("td")[1];
+                if (td) {
+                    const teks = td.textContent || td.innerText;
+                    tr[i].style.display = teks.toUpperCase().includes(input) ? "" : "none";
                 }
-                alert("Semua data stok berhasil dihapus!");
             }
         }
     </script>
@@ -204,30 +205,31 @@
             <input type="text" id="inputCari" onkeyup="cariBarang()" placeholder="Ketik nama barang...">
         </font>
 
+        <br><br>
+        <button class="btn btn-hijau" onclick="tambahData()"> Tambah Barang</button>
+        &nbsp;
+        <button class="btn btn-merah" onclick="hapusSemuaData()"> Hapus Semua Data</button>
+        &nbsp;
+        <button class="btn btn-hijau" onclick="muatData()"> Muat Ulang</button>
+
         <table id="tabelStok">
             <tr>
                 <th>Kode Barang</th>
                 <th>Nama Barang</th>
                 <th>Stok</th>
-                <th>Harga</th>
+                <th>Harga (Rp)</th>
+                <th>Tanggal Masuk</th>
                 <th>Aksi</th>
             </tr>
         </table>
 
-        <br>
-        <button class="btn btn-merah" onclick="hapusSemuaData()">Hapus Semua Data</button>
-        &nbsp;
-        <button class="btn btn-hijau" onclick="muatData()">Muat Ulang</button>
-        <br><br>
-
         <marquee width="70%" behavior="alternate" bgcolor="white" scrollamount="5">
-            <font color="black" size="4"><b>Kelola stok barang dengan mudah dengan tambah, edit, hapus, dan cari data
+            <font color="black" size="4"><b>Kelola stok barang dengan mudah — tambah, edit, hapus, dan cari data
                     cepat!</b></font>
         </marquee>
         <br><br>
 
-        <font size="3" color="gray"><i>Ketik sebagian nama barang di kolom pencarian untuk menemukan data lebih
-                cepat.</i></font>
+        <font size="3" color="gray"><i>Masukkan barang anda</i></font>
     </center>
 </body>
 
